@@ -1,0 +1,34 @@
+{{- /* Left nav: the four sections and their pages. No script: each section is a
+       <details>, open for the section being read. Context: the current page. */ -}}
+{{- $current := . -}}
+<nav class="side" id="nav" aria-label="Docs">
+  <a class="side-top" href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>Docs home</a>
+  {{- range site.Params.sections }}
+  {{- with site.GetPage (printf "/%s" .) }}
+  {{- $section := . }}
+  {{- $pages := partial "section-pages.html" . }}
+  {{- if not $pages }}
+  <a class="side-top" href="{{ .RelPermalink }}"{{ if eq $current $section }} aria-current="page"{{ end }}>{{ .Title }}</a>
+  {{- else }}
+  <details{{ if eq $current.Section $section.Section }} open{{ end }}>
+    <summary>{{ .Title }}</summary>
+    <ul>
+      <li><a href="{{ .RelPermalink }}"{{ if eq $current $section }} aria-current="page"{{ end }}>Overview</a></li>
+      {{- if eq .Section "guide" }}
+      {{- range partial "guide-groups.html" . }}
+      <li class="side-group">{{ .title }}</li>
+      {{- range .pages }}
+      <li><a href="{{ .RelPermalink }}"{{ if eq $current . }} aria-current="page"{{ end }}>{{ .Title }}</a></li>
+      {{- end }}
+      {{- end }}
+      {{- else }}
+      {{- range $pages }}
+      <li><a href="{{ .RelPermalink }}"{{ if eq $current . }} aria-current="page"{{ end }}>{{ .Title }}</a></li>
+      {{- end }}
+      {{- end }}
+    </ul>
+  </details>
+  {{- end }}
+  {{- end }}
+  {{- end }}
+</nav>

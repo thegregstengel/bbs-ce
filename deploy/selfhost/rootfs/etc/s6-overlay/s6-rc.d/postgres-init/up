@@ -1,0 +1,2 @@
+#!/command/execlineb -P
+/opt/bbs/bin/postgres-init.sh

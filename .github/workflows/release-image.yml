@@ -1,0 +1,107 @@
+name: Release Image
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Image version string (e.g. 3.2.0 or 3.2.0-rc.1)"
+        required: true
+        type: string
+      push_image:
+        description: "Push multi-arch image to GHCR after verification passes"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      should_push: ${{ steps.meta.outputs.should_push }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version and push gate
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            ver="${GITHUB_REF_NAME#v}"
+            should_push="true"
+          else
+            ver="${{ inputs.version }}"
+            ver="${ver#v}"
+            should_push="${{ inputs.push_image }}"
+          fi
+          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9._-]+)?$ ]]; then
+            echo "Invalid semver version: $ver" >&2
+            exit 1
+          fi
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+          echo "should_push=${should_push}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build amd64 image (includes bundle scan)
+        run: |
+          docker buildx build \
+            -f deploy/selfhost/Dockerfile \
+            --build-arg "BBS_VERSION=${{ steps.meta.outputs.version }}" \
+            -t bbs-ce:release-check \
+            --load \
+            .
+
+      - name: Run full container acceptance walk
+        run: ./deploy/selfhost/test/e2e.sh bbs-ce:release-check
+
+  publish:
+    needs: verify
+    if: needs.verify.outputs.should_push == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute image tags
+        id: tags
+        run: |
+          ver="${{ needs.verify.outputs.version }}"
+          repo="$(printf '%s' "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${repo}"
+          tags="--tag ${image}:${ver}"
+          if [[ "$ver" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            major="${BASH_REMATCH[1]}"
+            minor="${BASH_REMATCH[2]}"
+            tags="${tags} --tag ${image}:${major}.${minor} --tag ${image}:${major} --tag ${image}:latest"
+          fi
+          echo "args=${tags}" >> "$GITHUB_OUTPUT"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push multi-arch image
+        run: |
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            -f deploy/selfhost/Dockerfile \
+            --build-arg "BBS_VERSION=${{ needs.verify.outputs.version }}" \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            --label "org.opencontainers.image.version=${{ needs.verify.outputs.version }}" \
+            --label "org.opencontainers.image.licenses=AGPL-3.0-or-later" \
+            ${{ steps.tags.outputs.args }} \
+            --push \
+            .

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BBS Upgrade Failed</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e5e7eb; max-width: 640px; margin: 4rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    h1 { color: #f87171; }
+    code { background: #1e293b; padding: 0.15rem 0.4rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Upgrade Failed</h1>
+  <p>This BBS could not finish applying database migrations for the new image version. The game server and worker have been left stopped to protect your data.</p>
+  <p>Inspect the container logs (<code>docker logs &lt;container&gt;</code>) for the error details. A verified pre-upgrade backup was saved under <code>/data/backups/pre-upgrade/</code> before migrations ran.</p>
+</body>
+</html>

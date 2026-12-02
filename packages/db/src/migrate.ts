@@ -1,0 +1,45 @@
+/** Apply pending migrations (CI runs this before deploys; local: pnpm migrate). */
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import * as schema from "./schema/index.js";
+import { seedMarketConfig } from "./seed/market.js";
+import { seedShipCatalog } from "./seed/ships.js";
+import { seedOrdnanceCatalog } from "./seed/ordnance.js";
+import { seedNpcTables } from "./seed/npc.js";
+import { seedHazardConfig } from "./seed/hazards.js";
+import { seedCaptureConfig } from "./seed/capture.js";
+import { seedBountyConfig } from "./seed/bounty.js";
+import { seedPlanetConfig } from "./seed/planets.js";
+import { seedItemsCatalog } from "./seed/items.js";
+import { seedSmugglingConfig } from "./seed/smuggling.js";
+import { seedProgressionConfig } from "./seed/progression.js";
+import { seedFactionConfig } from "./seed/factions.js";
+import { seedDiplomacyConfig } from "./seed/diplomacy.js";
+import { seedTechhubCatalog } from "./seed/techhub.js";
+import { seedLimpetConfig } from "./seed/limpets.js";
+import { seedRolesConfig } from "./seed/roles.js";
+
+const url = process.env.DATABASE_URL ?? "postgres://bbs:bbs@localhost:5432/bbs";
+const sql = postgres(url, { max: 1 });
+const db = drizzle(sql, { schema });
+await migrate(db, { migrationsFolder: new URL("../migrations", import.meta.url).pathname });
+// Config-as-data seeds ride the migrate gate: idempotent, existing rows win.
+await seedMarketConfig(db, "migrate");
+await seedShipCatalog(db, "migrate");
+await seedOrdnanceCatalog(db, "migrate");
+await seedNpcTables(db, "migrate");
+await seedHazardConfig(db, "migrate");
+await seedCaptureConfig(db, "migrate");
+await seedBountyConfig(db, "migrate");
+await seedPlanetConfig(db, "migrate");
+await seedItemsCatalog(db, "migrate");
+await seedSmugglingConfig(db, "migrate");
+await seedProgressionConfig(db, "migrate");
+await seedFactionConfig(db, "migrate");
+await seedDiplomacyConfig(db, "migrate");
+await seedTechhubCatalog(db, "migrate");
+await seedLimpetConfig(db, "migrate");
+await seedRolesConfig(db, "migrate");
+await sql.end();
+console.log("migrations applied");

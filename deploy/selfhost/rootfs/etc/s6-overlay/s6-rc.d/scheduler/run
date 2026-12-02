@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /opt/bbs/bin/env.sh
+if [ -f "${BBS_RUN_DIR}/upgrade-failed" ]; then
+  trap 'exit 0' INT TERM
+  while true; do sleep 3600 & wait $!; done
+fi
+/opt/bbs/bin/render-crontab.sh
+chown bbs:bbs "${BBS_RUN_DIR}/crontab" 2>/dev/null || true
+# Catch up on any missed 4h boundary right after boot, in the background.
+s6-setuidgid bbs /opt/bbs/bin/tick.sh boot >/dev/null 2>&1 &
+exec s6-setuidgid bbs supercronic "${BBS_RUN_DIR}/crontab"

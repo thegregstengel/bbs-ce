@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ -n "${DATABASE_URL:-}" ]; then
+  # External database mode: keep service active cleanly with zero CPU.
+  trap 'exit 0' INT TERM
+  while true; do sleep 3600 & wait $!; done
+fi
+exec s6-setuidgid bbs /usr/lib/postgresql/17/bin/postgres -D /data/postgres \
+  -c listen_addresses=127.0.0.1 \
+  -c unix_socket_directories=/run/postgresql \
+  -c shared_buffers="${BBS_PG_SHARED_BUFFERS:-128MB}" \
+  -c max_connections=40 \
+  -c work_mem=8MB \
+  -c maintenance_work_mem=64MB \
+  -c wal_compression=on \
+  -c max_wal_size=1GB \
+  -c checkpoint_timeout=15min

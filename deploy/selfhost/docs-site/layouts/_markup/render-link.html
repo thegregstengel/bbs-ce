@@ -1,0 +1,46 @@
+{{- /* Every markdown link goes through here. Three jobs:
+
+  1. Links between pages. The guide links its pages as /guide/<page>/ (rooted at
+     the public site) and the design pages link each other as <page>.md. Both
+     are looked up as pages of THIS site and written as that page's address
+     under /docs/. A link that names no page here is a warning, and build.sh
+     treats warnings as errors — a guide link to a part of the public site that
+     is not in these docs (release notes, say) stops the build instead of
+     shipping a dead link.
+  2. Links to the official service (params.officialHosts) are printed as their
+     text, without the link: they are not this server.
+  3. Any other outside link is left as an ordinary link.
+*/ -}}
+{{- $dest := .Destination -}}
+{{- $u := urls.Parse $dest -}}
+{{- $text := .Text -}}
+{{- $title := .Title -}}
+{{- if or $u.IsAbs (strings.HasPrefix $dest "//") -}}
+  {{- $host := lower $u.Hostname -}}
+  {{- $official := false -}}
+  {{- range site.Params.officialHosts -}}
+    {{- if or (eq $host .) (strings.HasSuffix $host (printf ".%s" .)) }}{{ $official = true }}{{ end -}}
+  {{- end -}}
+  {{- if $official -}}
+    <span class="official-link" data-official-link="{{ $host }}">{{ $text }}</span>
+  {{- else -}}
+    <a href="{{ $dest | safeURL }}"{{ with $title }} title="{{ . }}"{{ end }} rel="noopener noreferrer">{{ $text }}</a>
+  {{- end -}}
+{{- else if not $u.Path -}}
+  {{- /* A link to a heading on the same page. */ -}}
+  <a href="{{ $dest | safeURL }}"{{ with $title }} title="{{ . }}"{{ end }}>{{ $text }}</a>
+{{- else -}}
+  {{- $path := $u.Path | strings.TrimSuffix "/" | strings.TrimSuffix ".md" -}}
+  {{- $target := false -}}
+  {{- if strings.HasPrefix $path "/" -}}
+    {{- $target = site.GetPage $path -}}
+  {{- else -}}
+    {{- $target = .Page.GetPage $path -}}
+  {{- end -}}
+  {{- if $target -}}
+    <a href="{{ $target.RelPermalink }}{{ with $u.Fragment }}#{{ . }}{{ end }}"{{ with $title }} title="{{ . }}"{{ end }}>{{ $text }}</a>
+  {{- else -}}
+    {{- warnf "%s: link to %q names no page in these docs" .Page.File.Path $dest -}}
+    <span class="dead-link">{{ $text }}</span>
+  {{- end -}}
+{{- end -}}

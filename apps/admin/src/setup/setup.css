@@ -1,0 +1,29 @@
+/* The setup wizard and the Site page — self-hosted consoles only. Uses the
+   console's own variables (styles.css); nothing here reaches the hosted build. */
+.setup { margin: 0 auto; width: 100%; max-width: 620px; padding: 40px 24px 60px; line-height: 1.5; }
+.setup-brand { color: var(--accent); font-weight: 700; letter-spacing: 2px; font-size: 18px; }
+.setup h1 { margin: 20px 0 12px; }
+.setup-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 16px 0 0; color: var(--dim); font-size: 12px; }
+.setup-steps .current { color: var(--accent); font-weight: 700; }
+.setup-steps .done { color: var(--good); }
+.setup-hint { margin: 4px 0 0; font-size: 11px; }
+.setup-note { margin-top: 24px; font-size: 12px; }
+.setup-field-error { margin: 4px 0 0; }
+.setup-actions { margin-top: 20px; }
+.setup-sizes { display: flex; flex-direction: column; gap: 6px; }
+.setup-sizes label, .setup-check {
+  display: flex; gap: 10px; align-items: baseline; margin: 0; padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: 4px; cursor: pointer;
+  color: var(--text); font-size: 13px; text-transform: none;
+}
+.setup-sizes label.chosen { border-color: var(--accent); }
+.setup-sizes input, .setup-check input { width: auto; flex-shrink: 0; }
+.setup-check { border: none; padding: 10px 0 0; }
+.setup-advanced { margin-top: 18px; }
+.setup-advanced summary { cursor: pointer; color: var(--dim); }
+.setup-links { padding-left: 18px; }
+.setup-links li { margin: 6px 0; }
+.setup a, .site-page a { color: var(--accent); }
+.site-form .site-motd { min-height: 0; }
+.site-invite { display: flex; gap: 8px; }
+.site-page { max-width: 620px; }

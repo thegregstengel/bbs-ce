@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Operator CLI inside the self-hosted BBS container.
+#   docker exec bbs bbs status | version | setup-code
+#   docker exec bbs bbs reset-password <login> | make-sysop <login>
+#   docker exec bbs bbs backup [hourly|daily|manual]
+#   docker exec bbs bbs restore <file> --confirm <bbs-name>
+#   docker exec -it bbs bbs psql [psql args...]
+set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ] && [ -z "${BBS_RUN_DIR:-}" ] && [ ! -w /run/bbs ]; then
+  export BBS_RUN_DIR="/tmp/bbs-run"
+fi
+
+. /opt/bbs/bin/env.sh
+
+exec_as_bbs() {
+  if [ "$(id -u)" -eq 0 ]; then
+    exec s6-setuidgid bbs "$@"
+  else
+    exec "$@"
+  fi
+}
+
+cmd="${1:-help}"
+case "$cmd" in
+  backup)
+    shift
+    exec_as_bbs /opt/bbs/bin/backup.sh "$@"
+    ;;
+  restore)
+    shift
+    exec /opt/bbs/bin/restore.sh "$@"
+    ;;
+  psql)
+    shift
+    exec_as_bbs /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" "$@"
+    ;;
+  *)
+    cd /app/game
+    exec_as_bbs node dist/cli.js "$@"
+    ;;
+esac

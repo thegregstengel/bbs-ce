@@ -1,0 +1,72 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env
+.env*.local
+.env.local
+# ...but the dev env config (public-safe staging client identifiers) is
+# committed — un-ignore it past the repo root's blanket `.env.*`.
+!.env.development
+
+# typescript
+*.tsbuildinfo
+
+# EAS
+.eas/
+
+# Expo development
+.expo-shared/
+*.expo.tar.gz
+
+# React Native
+*.hprof
+
+# Android
+android/app/build/
+android/build/
+android/.gradle/
+android/app/src/main/assets/index.android.bundle
+android/app/src/main/assets/index.android.map
+android/keystore.properties
+
+# iOS
+ios/build/
+ios/Pods/
+ios/*.xcworkspace/xcuserdata/
+*.ipa
+*.app.dSYM.zip
+*.app.dSYM
+
+# Watchman
+.watchmanconfig
+dist/

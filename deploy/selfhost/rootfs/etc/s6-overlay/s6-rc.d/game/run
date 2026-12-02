@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /opt/bbs/bin/env.sh
+if [ -f "${BBS_RUN_DIR}/upgrade-failed" ]; then
+  trap 'exit 0' INT TERM
+  while true; do sleep 3600 & wait $!; done
+fi
+export PORT="${BBS_GAME_PORT}"
+export SHUTDOWN_LAME_DUCK_MS=3000
+cd /app/game
+exec s6-setuidgid bbs node dist/index.js

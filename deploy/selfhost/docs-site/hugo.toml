@@ -1,0 +1,51 @@
+# Docs for a self-hosted Big Bang Smugglers server, served at /docs/.
+#
+# Content mounts are NOT declared here: build.sh writes them to a second config
+# file, because the player guide comes from a path given at build time.
+# Always build through build.sh.
+
+baseURL = '/docs/'
+locale = 'en'
+title = 'Big Bang Smugglers'
+
+# Same markdown behaviour as the public site, so guide pages render as they do there.
+enableEmoji = true
+enableGitInfo = false
+enableRobotsTXT = false
+disableKinds = ['taxonomy', 'term', 'rss', 'sitemap', '404']
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[markup.highlight]
+  noClasses = false
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
+
+[params]
+  guideBanner = 'These are the standard rules. Your sysop may have changed the numbers on this server.'
+
+  # The sections, in the order the nav and the home page show them.
+  sections = ['guide', 'sysop', 'design', 'api']
+
+  # Reading order of the design pages (file names without .md). The pages carry
+  # no weight; this is the order of the list in their _index.md. A page that is
+  # not listed here is appended in title order.
+  designOrder = [
+    'world', 'market', 'bank', 'conflict', 'conflict-ordnance-and-capture',
+    'hull-damage', 'planets-and-siege', 'smuggling', 'factions', 'progression',
+    'missions', 'meta-social-and-comms', 'mercenaries-and-traders',
+    'corp-alignment', 'starnav',
+  ]
+
+  # Links to the official service mean nothing on someone else's server. A
+  # markdown link whose host is one of these, or a subdomain of one, is
+  # rendered as its text without the link (layouts/_markup/render-link.html).
+  officialHosts = [
+    'bigbangsmugglers.com',
+    'play.google.com',
+    'discord.gg',
+    'discord.com',
+  ]

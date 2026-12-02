@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /opt/bbs/bin/env.sh
+/opt/bbs/bin/render-caddyfile.sh
+chown -R bbs:bbs "${BBS_RUN_DIR}" "${PUBLIC_STATS_DIR}" "${BBS_CADDY_DIR}" 2>/dev/null || true
+export XDG_DATA_HOME="${BBS_CADDY_DIR}"
+export XDG_CONFIG_HOME="${BBS_CADDY_DIR}"
+exec s6-setuidgid bbs caddy run --config "${BBS_RUN_DIR}/Caddyfile" --adapter caddyfile

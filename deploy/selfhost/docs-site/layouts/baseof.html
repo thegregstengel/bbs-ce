@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>{{ if .IsHome }}Docs{{ else }}{{ .Title }}{{ end }} · {{ site.Title }}</title>
+{{- with .Description }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+{{- /* The one stylesheet, inlined: no request, and no path to get wrong behind a proxy. */}}
+{{- with resources.Get "docs.css" }}
+<style>{{ (. | minify).Content | safeCSS }}</style>
+{{- end }}
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+{{- /* Phone nav without script: the label ticks this box, CSS shows the nav. */}}
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show the docs menu">
+<header class="top">
+  <label for="nav-toggle" class="nav-button">Menu</label>
+  <a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }} <span>docs</span></a>
+  {{- /* "/" is the game itself on a self-hosted server (plan §3.2). */}}
+  <a class="to-game" href="/">Back to the game</a>
+</header>
+<div class="shell">
+  {{ partial "nav.html" . }}
+  <main id="main">
+    {{- block "main" . }}{{ end }}
+  </main>
+</div>
+</body>
+</html>

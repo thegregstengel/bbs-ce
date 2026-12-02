@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm --filter @bbs/domain --filter @bbs/db --filter @bbs/contracts test
+      - run: ./deploy/selfhost/docs-site/check.sh ./docs/guide-snapshot
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build self-hosted image
+        run: |
+          docker buildx build \
+            -f deploy/selfhost/Dockerfile \
+            -t bbs-ce:ci \
+            --load \
+            .
+      - name: Run acceptance walk
+        run: ./deploy/selfhost/test/e2e.sh bbs-ce:ci

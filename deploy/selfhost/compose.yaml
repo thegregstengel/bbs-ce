@@ -1,0 +1,43 @@
+# Big Bang Smugglers self-hosted BBS (reference Docker Compose file).
+#
+# Quick start (LAN or behind an existing reverse proxy):
+#   docker compose up -d
+#   docker compose logs -f bbs    # copy the one-time setup code, then open /admin/setup
+#
+# Public HTTPS with built-in automatic Let's Encrypt TLS:
+#   Set BBS_DOMAIN=bbs.example.com and map ports 80:8080 and 443:8443.
+#
+# Behind your own reverse proxy (TrueNAS, Caddy, Nginx, Traefik, Cloudflare Tunnel):
+#   Set BBS_DOMAIN=bbs.example.com, BBS_TLS=off, and BBS_TRUSTED_PROXIES=<proxy-cidr>.
+
+services:
+  bbs:
+    image: ${BBS_IMAGE:-ghcr.io/thegregstengel/bbs-ce:3}
+    container_name: bbs
+    restart: unless-stopped
+    stop_grace_period: 120s
+    ports:
+      - "${BBS_HOST_HTTP_PORT:-8080}:${BBS_HTTP_PORT:-8080}"
+      # Uncomment when the container terminates TLS directly (BBS_DOMAIN set, BBS_TLS != off):
+      # - "${BBS_HOST_HTTPS_PORT:-8443}:${BBS_HTTPS_PORT:-8443}"
+    environment:
+      # Unprivileged file ownership for /data (TrueNAS SCALE default apps user: 568:568).
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      BBS_HTTP_PORT: "${BBS_HTTP_PORT:-8080}"
+      BBS_HTTPS_PORT: "${BBS_HTTPS_PORT:-8443}"
+      # Uncomment for public HTTPS or reverse-proxy deployments:
+      # BBS_DOMAIN: "bbs.example.com"
+      # BBS_ACME_EMAIL: "sysop@example.com"
+      # BBS_TLS: "auto"                  # auto | internal | off
+      # BBS_TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+      #
+      # Optional: external PostgreSQL 17 database (disables embedded Postgres):
+      # DATABASE_URL: "postgres://bbs:password@postgres:5432/bbs"
+      # AUTH_SIGNING_KEY: "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+      # BBS_BACKUPS: "off"
+    volumes:
+      - bbs-data:/data
+
+volumes:
+  bbs-data:

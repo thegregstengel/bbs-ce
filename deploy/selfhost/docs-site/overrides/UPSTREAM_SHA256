@@ -1,0 +1,7 @@
+# The guide files in overrides/guide/ replace the site repo's file of the same
+# name. Each line is the SHA-256 of the site repo's file that the override was
+# last brought in line with. check.sh fails when the site repo's file no longer
+# matches: read what changed there, carry it into the override, then update the
+# hash (sha256sum <site-repo>/content/guide/<file>).
+5ef934cb0b030f77d28d39bda01507f0b85a7332a88d655def8490df6b652e90  _index.md
+b9cdbf90e688613b9bb85063b36e060f9398226bf3cfaaac4f4044f0b1c0c730  getting-started.md

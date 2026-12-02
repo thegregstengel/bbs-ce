@@ -1,0 +1,21 @@
+{{- /* The guide's pages by group, in the public site's order: groups from its
+       data/guide.yaml (mounted, not copied), pages by weight inside each. A page
+       whose group is missing or unknown lands in a last "More" group, so no page
+       can drop out of the nav. Context: the guide section page.
+       Returns a slice of dicts: title, icon, blurb, pages. */ -}}
+{{- $pages := .RegularPages.ByWeight -}}
+{{- $groups := slice -}}
+{{- $placed := slice -}}
+{{- range hugo.Data.guide.groups -}}
+  {{- $in := where $pages "Params.group" .key -}}
+  {{- if $in -}}
+    {{- $groups = $groups | append (dict "title" .title "icon" .icon "blurb" .blurb "pages" $in) -}}
+    {{- $placed = $placed | append $in -}}
+  {{- end -}}
+{{- end -}}
+{{- $rest := $pages -}}
+{{- if $placed }}{{ $rest = $pages | complement $placed }}{{ end -}}
+{{- if $rest -}}
+  {{- $groups = $groups | append (dict "title" "More" "icon" "" "blurb" "" "pages" $rest) -}}
+{{- end -}}
+{{- return $groups -}}

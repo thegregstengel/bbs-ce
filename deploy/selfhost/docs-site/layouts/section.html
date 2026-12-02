@@ -1,0 +1,34 @@
+{{- /* A section's front page. The guide gets its page list built from the groups;
+       the design section's own text already lists its pages. */ -}}
+{{ define "main" }}
+<div class="doc">
+<article>
+  <p class="crumbs"><a href="{{ site.Home.RelPermalink }}">Docs</a></p>
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <p class="lede">{{ . }}</p>
+  {{- end }}
+  {{- if eq .Section "guide" }}
+  {{ partial "guide-banner.html" . }}
+  {{- end }}
+  <div class="prose">
+{{ .Content }}
+  </div>
+  {{- if eq .Section "guide" }}
+  {{- range partial "guide-groups.html" . }}
+  <section class="group">
+    <h2>{{ with .icon }}<span aria-hidden="true">{{ . }}</span> {{ end }}{{ .title }}</h2>
+    {{- with .blurb }}
+    <p class="group-blurb">{{ . }}</p>
+    {{- end }}
+    <ul class="page-list">
+      {{- range .pages }}
+      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ with .Description }}<span>{{ . }}</span>{{ end }}</li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+  {{- end }}
+</article>
+</div>
+{{ end }}

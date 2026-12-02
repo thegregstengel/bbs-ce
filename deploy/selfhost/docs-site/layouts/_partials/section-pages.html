@@ -1,0 +1,17 @@
+{{- /* The pages of a section in reading order. Context: the section page.
+       guide: front-matter weight, as on the public site (weights follow the groups).
+       design: params.designOrder, then anything not listed, by title. */ -}}
+{{- $pages := .RegularPages.ByWeight -}}
+{{- if eq .Section "design" -}}
+  {{- $section := . -}}
+  {{- $listed := slice -}}
+  {{- range site.Params.designOrder -}}
+    {{- with $section.GetPage . }}{{ $listed = $listed | append . }}{{ end -}}
+  {{- end -}}
+  {{- if $listed -}}
+    {{- $pages = $listed | append ($section.RegularPages.ByTitle | complement $listed) -}}
+  {{- else -}}
+    {{- $pages = $section.RegularPages.ByTitle -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pages -}}

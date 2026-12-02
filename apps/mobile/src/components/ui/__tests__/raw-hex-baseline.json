@@ -1,0 +1,21 @@
+{
+  "components/ActionCard.tsx": 14,
+  "components/CutsceneOverlay.tsx": 3,
+  "components/ErrorBoundary.tsx": 5,
+  "components/PlayerTag.tsx": 3,
+  "components/RepairCompleteModal.tsx": 11,
+  "components/SectorChip.tsx": 9,
+  "components/SkeletonLoader.tsx": 3,
+  "components/combat/PodChoiceModal.tsx": 10,
+  "components/corporations/CorpShipPoolCard.tsx": 14,
+  "components/port/ArrestModal.tsx": 9,
+  "components/ship/HangarPanel.tsx": 15,
+  "screens/EmailVerificationScreen.tsx": 13,
+  "screens/GamerNameSetupScreen.tsx": 17,
+  "screens/JoinSeasonScreen.tsx": 5,
+  "screens/SignInScreen.tsx": 25,
+  "screens/SignUpScreen.tsx": 26,
+  "screens/WelcomeScreen.tsx": 13,
+  "utils/playerRanks.ts": 9,
+  "utils/seasonCountdown.ts": 11
+}

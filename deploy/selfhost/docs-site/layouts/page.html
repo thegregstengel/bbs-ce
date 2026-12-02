@@ -1,0 +1,55 @@
+{{- /* Any page in any section. The content files have no heading of their own:
+       the title printed here is the page's <h1>. */ -}}
+{{ define "main" }}
+{{- $section := .FirstSection }}
+{{- $pages := partial "section-pages.html" $section }}
+{{- $hasToc := gt (len .Fragments.Identifiers) 2 }}
+<div class="doc{{ if $hasToc }} has-rail{{ end }}">
+<article>
+  <p class="crumbs"><a href="{{ site.Home.RelPermalink }}">Docs</a> / <a href="{{ $section.RelPermalink }}">{{ $section.Title }}</a></p>
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <p class="lede">{{ . }}</p>
+  {{- end }}
+  {{- if eq .Section "guide" }}
+  {{ partial "guide-banner.html" . }}
+  {{- end }}
+  {{- with .Params.stats }}
+  <div class="tiles">
+    {{- range . }}
+    <div class="tile"><small>{{ .label }}</small><b>{{ .value }}</b>{{ with .sub }}<span>{{ . }}</span>{{ end }}</div>
+    {{- end }}
+  </div>
+  {{- end }}
+  {{- if $hasToc }}
+  <details class="toc toc-inline">
+    <summary>On this page</summary>
+    {{ .TableOfContents | replaceRE ` id="TableOfContents"` "" | safeHTML }}
+  </details>
+  {{- end }}
+  <div class="prose">
+{{ .Content }}
+  </div>
+  {{- /* Previous / next in the section's reading order. */}}
+  {{- $prev := false }}{{ $next := false }}{{ $self := . }}
+  {{- range $i, $p := $pages }}
+    {{- if eq $p $self }}
+      {{- if gt $i 0 }}{{ $prev = index $pages (sub $i 1) }}{{ end }}
+      {{- if lt (add $i 1) (len $pages) }}{{ $next = index $pages (add $i 1) }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- if or $prev $next }}
+  <nav class="pager" aria-label="{{ $section.Title }} pages">
+    {{- with $prev }}<a class="prev" href="{{ .RelPermalink }}"><small>Previous</small><b>{{ .Title }}</b></a>{{ else }}<span></span>{{ end }}
+    {{- with $next }}<a class="next" href="{{ .RelPermalink }}"><small>Next</small><b>{{ .Title }}</b></a>{{ end }}
+  </nav>
+  {{- end }}
+</article>
+{{- if $hasToc }}
+<aside class="toc toc-rail" aria-label="On this page">
+  <div class="toc-title">On this page</div>
+  {{ .TableOfContents | replaceRE ` id="TableOfContents"` "" | safeHTML }}
+</aside>
+{{- end }}
+</div>
+{{ end }}

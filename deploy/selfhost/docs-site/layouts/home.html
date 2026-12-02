@@ -1,0 +1,21 @@
+{{- /* /docs/ — what this is, and the four sections with one line each. */ -}}
+{{ define "main" }}
+<div class="doc">
+<article>
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <p class="lede">{{ . }}</p>
+  {{- end }}
+  <div class="prose">
+{{ .Content }}
+  </div>
+  <ul class="page-list sections">
+    {{- range site.Params.sections }}
+    {{- with site.GetPage (printf "/%s" .) }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ with .Params.summaryLine | default .Description }}<span>{{ . }}</span>{{ end }}</li>
+    {{- end }}
+    {{- end }}
+  </ul>
+</article>
+</div>
+{{ end }}
