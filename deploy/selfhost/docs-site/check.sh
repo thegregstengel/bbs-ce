@@ -47,7 +47,7 @@ export HUGO
 pinned="$(tr -d '[:space:]' < "$here/SITE_REF")"
 if [ "${BBS_SITE_REF_CHECK:-on}" = off ]; then
   echo "site repo: commit check skipped (BBS_SITE_REF_CHECK=off)"
-elif head_ref="$(git -C "$site" rev-parse HEAD 2>/dev/null)"; then
+elif [ -e "$site/.git" ] && head_ref="$(git -C "$site" rev-parse HEAD 2>/dev/null)"; then
   [ "$head_ref" = "$pinned" ] || die "site repo is at $head_ref but SITE_REF pins $pinned. Check out the pinned commit, or update SITE_REF after checking the guide (BBS_SITE_REF_CHECK=off to try it)."
   if [ -n "$(git -C "$site" status --porcelain -- content/guide data/guide.yaml)" ]; then
     die "site repo has uncommitted changes under content/guide or data/guide.yaml"
