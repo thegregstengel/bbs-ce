@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a bug in Big Bang Smugglers Community Edition.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! For security vulnerabilities, please follow `SECURITY.md` instead of opening a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: Image tag or commit
+      description: Which container image tag or git commit are you running?
+      placeholder: "ghcr.io/thegregstengel/bbs-ce:3.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Deployment platform
+      options:
+        - Docker Compose (Linux x86_64)
+        - Docker Compose (Linux ARM64 / Raspberry Pi)
+        - TrueNAS SCALE
+        - External PostgreSQL
+        - Local development build
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the container with...
+        2. Open...
+        3. Click...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant container logs
+      description: Paste any relevant log lines (remove passwords, tokens, or private keys first).
+      render: text

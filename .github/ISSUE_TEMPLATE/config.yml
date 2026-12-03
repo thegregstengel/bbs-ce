@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Big Bang Smugglers Discord
+    url: https://discord.gg/A52xxB2VT9
+    about: Ask setup questions, share your BBS, and chat with other sysops and players.
+  - name: Official Hosted Game
+    url: https://bigbangsmugglers.com
+    about: Play the official hosted galaxy on web or Android.
+  - name: Report a Security Vulnerability
+    url: https://github.com/thegregstengel/bbs-ce/security/advisories/new
+    about: Report security issues privately instead of opening a public issue.

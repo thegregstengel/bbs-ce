@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement for Big Bang Smugglers Community Edition.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or goal
+      description: What problem are you trying to solve as a sysop or player?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior, setting, or workflow you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any examples, deployment details, or references that help clarify the request.
