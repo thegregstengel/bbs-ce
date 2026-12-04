@@ -11,15 +11,18 @@ NET_INT="${PREFIX}-internal"
 NET_EXT="${PREFIX}-ext"
 VOL_MAIN="${PREFIX}-data"
 VOL_PUID="${PREFIX}-puid"
+VOL_NONROOT="${PREFIX}-nonroot"
 C_MAIN="${PREFIX}-main"
 C_PUID="${PREFIX}-puid"
 C_PG="${PREFIX}-pg"
 C_STATELESS1="${PREFIX}-stateless1"
 C_STATELESS2="${PREFIX}-stateless2"
+C_NONROOT1="${PREFIX}-nonroot1"
+C_NONROOT2="${PREFIX}-nonroot2"
 
 cleanup() {
-  docker rm -f "$C_MAIN" "$C_PUID" "$C_PG" "$C_STATELESS1" "$C_STATELESS2" >/dev/null 2>&1 || true
-  docker volume rm -f "$VOL_MAIN" "$VOL_PUID" >/dev/null 2>&1 || true
+  docker rm -f "$C_MAIN" "$C_PUID" "$C_PG" "$C_STATELESS1" "$C_STATELESS2" "$C_NONROOT1" "$C_NONROOT2" >/dev/null 2>&1 || true
+  docker volume rm -f "$VOL_MAIN" "$VOL_PUID" "$VOL_NONROOT" >/dev/null 2>&1 || true
   docker network rm "$NET_INT" "$NET_EXT" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -309,5 +312,79 @@ docker run -d \
 wait_ready "http://127.0.0.1:19080" "stateless-2"
 trpc_get "http://127.0.0.1:19080/trpc/player.me" "$ext_token" >/dev/null || fail "stateless replacement invalidated player token"
 log "Steps 10, 12b, 14 PASS: external Postgres + --user 568:568 + read-only rootfs + AUTH_SIGNING_KEY + port 9080"
+
+docker rm -f "$C_STATELESS2" >/dev/null
+
+# ---- Step 15: TrueNAS catalog profile (non-root 568:568, cap-drop ALL, ------
+# no-new-privileges, external Postgres, fresh /data volume, auto signing key)
+docker exec "$C_PG" psql -U bbs -d bbs -c "CREATE DATABASE bbs_nonroot;" >/dev/null
+docker volume create "$VOL_NONROOT" >/dev/null
+# Mirror TrueNAS's perms init container: empty /data mount owned by 568:568
+# (volume-nocopy prevents Docker from overwriting empty volume ownership with
+# the image's 1000:1000 /data directory metadata, matching bind mounts).
+docker run --rm --mount "type=volume,source=${VOL_NONROOT},target=/data,volume-nocopy" --entrypoint /bin/sh "$IMAGE" -c "chown 568:568 /data && chmod 755 /data"
+
+docker run -d \
+  --name "$C_NONROOT1" \
+  --network "$NET_EXT" \
+  --user 568:568 \
+  --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --stop-timeout 120 \
+  -p 127.0.0.1:19081:30489 \
+  -e DATABASE_URL="postgres://bbs:extsecret@${C_PG}:5432/bbs_nonroot" \
+  -e BBS_HTTP_PORT=30489 \
+  -e BBS_TLS=off \
+  --mount "type=volume,source=${VOL_NONROOT},target=/data,volume-nocopy" \
+  "$IMAGE" >/dev/null
+
+wait_ready "http://127.0.0.1:19081" "nonroot-data-1"
+
+nr_key_owner="$(docker exec "$C_NONROOT1" stat -c '%u:%g:%a' /data/secrets/auth-signing-key.pem)"
+[ "$nr_key_owner" = "568:568:600" ] || fail "expected /data/secrets/auth-signing-key.pem 568:568:600, got ${nr_key_owner}"
+
+nr_setup_code=""
+for _ in $(seq 1 40); do
+  nr_setup_code="$(docker logs "$C_NONROOT1" 2>&1 | node -e '
+    const fs = require("fs");
+    for (const line of fs.readFileSync(0, "utf8").split("\n")) {
+      try {
+        const obj = JSON.parse(line);
+        if (obj.event === "setup.code" && obj.setupCode) { console.log(obj.setupCode); process.exit(0); }
+      } catch {}
+    }
+  ' || true)"
+  [ -n "$nr_setup_code" ] && break
+  sleep 0.5
+done
+[ -n "$nr_setup_code" ] || { docker logs "$C_NONROOT1" >&2; fail "no setup.code in nonroot-data-1 logs"; }
+nr_claim="$(trpc_post "http://127.0.0.1:19081/trpc/setup.claim" "{\"code\":\"${nr_setup_code}\",\"loginName\":\"nasadmin\",\"password\":\"another-strong-pass\",\"captainName\":\"NAS Sysop\",\"refreshTransport\":\"body\"}")"
+nr_token="$(echo "$nr_claim" | json_field 'd.result.data.session.accessToken')"
+
+# Verify manual backup works as non-root 568:568 against external Postgres.
+docker exec "$C_NONROOT1" bbs backup manual >/dev/null
+
+docker stop -t 30 "$C_NONROOT1" >/dev/null
+nr_exit="$(docker inspect "$C_NONROOT1" --format '{{.State.ExitCode}}')"
+[ "$nr_exit" = "0" ] || fail "nonroot-data-1 clean stop exited with ${nr_exit}"
+docker rm "$C_NONROOT1" >/dev/null
+
+docker run -d \
+  --name "$C_NONROOT2" \
+  --network "$NET_EXT" \
+  --user 568:568 \
+  --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --stop-timeout 120 \
+  -p 127.0.0.1:19081:30489 \
+  -e DATABASE_URL="postgres://bbs:extsecret@${C_PG}:5432/bbs_nonroot" \
+  -e BBS_HTTP_PORT=30489 \
+  -e BBS_TLS=off \
+  --mount "type=volume,source=${VOL_NONROOT},target=/data,volume-nocopy" \
+  "$IMAGE" >/dev/null
+
+wait_ready "http://127.0.0.1:19081" "nonroot-data-2"
+trpc_get "http://127.0.0.1:19081/trpc/player.me" "$nr_token" >/dev/null || fail "nonroot-data replacement invalidated player token"
+log "Step 15 PASS: TrueNAS profile (--user 568:568, cap-drop ALL, no-new-privileges, external Postgres, writable /data, auto signing key, backup)"
 
 log "ALL ACCEPTANCE CHECKS PASSED (${IMAGE}: unpacked=${unpacked_mb} MiB, compressed=${compressed_mb} MiB, mem=${mem_usage})"

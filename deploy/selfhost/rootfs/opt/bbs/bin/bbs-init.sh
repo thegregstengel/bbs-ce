@@ -100,9 +100,20 @@ else
   if [ -z "${DATABASE_URL:-}" ]; then
     die "Running directly as non-root (--user) requires an external DATABASE_URL. For embedded Postgres, start as root with PUID and PGID."
   fi
+  if [ -w /data ] 2>/dev/null; then
+    mkdir -p /data/secrets /data/caddy /data/stats
+    chmod 700 /data/secrets
+    if [ "${BBS_BACKUPS:-on}" != "off" ]; then
+      mkdir -p /data/backups/hourly /data/backups/daily /data/backups/pre-upgrade
+    fi
+  fi
   if [ -z "${AUTH_SIGNING_KEY:-}" ]; then
     key_file="${AUTH_SIGNING_KEY_FILE:-/data/secrets/auth-signing-key.pem}"
-    if [ ! -r "$key_file" ] && [ ! -w "$(dirname "$key_file")" ]; then
+    key_dir="$(dirname "$key_file")"
+    if [ ! -e "$key_dir" ]; then
+      mkdir -p "$key_dir" 2>/dev/null || true
+    fi
+    if [ ! -r "$key_file" ] && [ ! -w "$key_dir" ]; then
       die "Running without root requires AUTH_SIGNING_KEY or a readable/writable AUTH_SIGNING_KEY_FILE (checked ${key_file})."
     fi
   fi

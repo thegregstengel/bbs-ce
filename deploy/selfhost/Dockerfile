@@ -83,12 +83,17 @@ RUN bash ./docs-site/get-hugo.sh /usr/local/bin \
  && HUGO=/usr/local/bin/hugo BBS_DOCS_SRC=/work/docs-src \
     bash ./docs-site/build.sh /work/site /out/docs
 
-# ---- caddy-bin: extract official Caddy binary with bind capability ----------
-FROM ${CADDY_IMAGE} AS caddy-raw
-FROM ${DEBIAN_IMAGE} AS caddy-bin
-RUN apt-get update && apt-get install -y --no-install-recommends libcap2-bin && rm -rf /var/lib/apt/lists/*
-COPY --from=caddy-raw /usr/bin/caddy /usr/bin/caddy
-RUN setcap cap_net_bind_service=+ep /usr/bin/caddy
+# ---- caddy-bin: extract official Caddy binary without file xattrs -----------
+# Upstream caddy:alpine ships /usr/bin/caddy with cap_net_bind_service=+ep in
+# its security.capability xattr, which causes execve() to fail with EPERM when
+# run with `--cap-drop ALL` (TrueNAS Apps, Kubernetes restricted PSA, rootless
+# runtimes). Rewriting the binary into a new file drops the xattr; privileged
+# ports in root/s6 mode are handled via ambient CAP_NET_BIND_SERVICE in
+# caddy/run instead.
+FROM ${CADDY_IMAGE} AS caddy-bin
+RUN cp /usr/bin/caddy /tmp/caddy \
+ && chmod 0755 /tmp/caddy \
+ && mv /tmp/caddy /usr/bin/caddy
 
 # ---- node-bin: extract target-arch Node 22 binary ---------------------------
 FROM ${NODE_IMAGE} AS node-bin

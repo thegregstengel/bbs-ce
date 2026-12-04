@@ -5,4 +5,13 @@ set -euo pipefail
 chown -R bbs:bbs "${BBS_RUN_DIR}" "${PUBLIC_STATS_DIR}" "${BBS_CADDY_DIR}" 2>/dev/null || true
 export XDG_DATA_HOME="${BBS_CADDY_DIR}"
 export XDG_CONFIG_HOME="${BBS_CADDY_DIR}"
+if [ "${BBS_HTTP_PORT}" -lt 1024 ] || [ "${BBS_HTTPS_PORT}" -lt 1024 ]; then
+  exec setpriv \
+    --reuid="$(id -u bbs)" \
+    --regid="$(id -g bbs)" \
+    --clear-groups \
+    --inh-caps=+net_bind_service \
+    --ambient-caps=+net_bind_service \
+    caddy run --config "${BBS_RUN_DIR}/Caddyfile" --adapter caddyfile
+fi
 exec s6-setuidgid bbs caddy run --config "${BBS_RUN_DIR}/Caddyfile" --adapter caddyfile
