@@ -8,7 +8,7 @@ set -euo pipefail
 
 . /opt/bbs/bin/env.sh
 
-PGBIN=/usr/lib/postgresql/17/bin
+PGBIN=/usr/lib/postgresql/18/bin
 RUN_DIR="${BBS_RUN_DIR}"
 UPGRADE_FAILED_MARKER="${RUN_DIR}/upgrade-failed"
 rm -f "$UPGRADE_FAILED_MARKER"

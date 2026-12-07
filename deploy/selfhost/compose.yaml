@@ -32,7 +32,7 @@ services:
       # BBS_TLS: "auto"                  # auto | internal | off
       # BBS_TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
       #
-      # Optional: external PostgreSQL 17 database (disables embedded Postgres):
+      # Optional: external PostgreSQL 17 or 18 database (disables embedded Postgres):
       # DATABASE_URL: "postgres://bbs:password@postgres:5432/bbs"
       # AUTH_SIGNING_KEY: "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
       # BBS_BACKUPS: "off"

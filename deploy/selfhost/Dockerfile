@@ -116,7 +116,7 @@ RUN apt-get update \
  && apt-get update \
  && apt-get install -y --no-install-recommends postgresql-common \
  && sed -ri 's/#(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf \
- && apt-get install -y --no-install-recommends postgresql-17 \
+ && apt-get install -y --no-install-recommends postgresql-17 postgresql-client-18 \
  && case "$TARGETARCH" in \
       amd64) \
         S6ARCH=x86_64; \

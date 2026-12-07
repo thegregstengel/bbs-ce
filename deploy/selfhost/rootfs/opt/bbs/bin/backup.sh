@@ -14,7 +14,7 @@ case "$tier" in
   *) echo "backup.sh: unknown tier '${tier}' (expected hourly, daily, pre-upgrade, manual)" >&2; exit 2 ;;
 esac
 
-PGBIN=/usr/lib/postgresql/17/bin
+PGBIN=/usr/lib/postgresql/18/bin
 DEST_DIR="${BBS_BACKUP_DIR}/${tier}"
 mkdir -p "$DEST_DIR"
 

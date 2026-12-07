@@ -33,7 +33,7 @@ case "$cmd" in
     ;;
   psql)
     shift
-    exec_as_bbs /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" "$@"
+    exec_as_bbs /usr/lib/postgresql/18/bin/psql "$DATABASE_URL" "$@"
     ;;
   *)
     cd /app/game

@@ -19,7 +19,7 @@ if [ ! -r "$dump_file" ]; then
   exit 1
 fi
 
-PGBIN=/usr/lib/postgresql/17/bin
+PGBIN=/usr/lib/postgresql/18/bin
 
 # Verify the archive before touching the live database.
 if ! "${PGBIN}/pg_restore" --list "$dump_file" >/dev/null 2>&1; then
